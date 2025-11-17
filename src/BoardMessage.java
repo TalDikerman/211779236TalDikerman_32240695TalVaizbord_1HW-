@@ -1,10 +1,10 @@
 import java.util.Date;
-import java.util.ArrayList;
 public class BoardMessage extends Message {
 	 
 	 
 	 
 	 private PriorityType priority;
+	 private int activeDays;
 	 
 	 public void setPriority(PriorityType priority) {
 		  
@@ -16,6 +16,14 @@ public class BoardMessage extends Message {
 	 public PriorityType getPriority() {
 		 return this.priority;
 	 }
+	 public void setActiveDays(int days) {
+		    if (days < 0) throw new IllegalArgumentException("Days cannot be negative");
+		    this.activeDays = days;
+		}
+	 public boolean isExpired() {
+		    
+		    return activeDays == 0;
+		}
 	 
 	 
 	public BoardMessage(String sender, String content, Date sendDate,PriorityType priority) {

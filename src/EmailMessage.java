@@ -24,30 +24,33 @@ public class EmailMessage extends Message implements IDigital {
 		if(file == null) {
 			throw new AttachmentException("Cannot add a null file as an attachment.");
 		}
-		this.attachments.add(MyFile);
+		this.attachments.add(file);
 		
 	}
 	
-	public boolean removeAttachment(MyFile file) {
-		if(file == null) {
-			throw new AttachmentException("Cannot Remova a null file");
-		}
-		
-		return this.attachments.remove(MyFile);
+	public void removeAttachment(MyFile file) {
+	    if (file == null) {
+	        throw new AttachmentException("Cannot Remove a null file");
+	    }
+	   
+	    boolean isRemoved = this.attachments.remove(file);
+	    if (!isRemoved) {
+	        throw new AttachmentException("File not found in attachments list.");
+	    }
 	}
 
 	
 
 	public EmailMessage(String sender, String content) {
 		super(sender, content);
-		this.subject = "Nם Subject";
+		this.subject = "No Subject";
 		this.attachments=new ArrayList<>();
 	}
 
 	@Override
 	public String printCommunicationMethod() {
 		
-		return "Digital Email Communication";
+		return "Sent via Email Server";
 	}
 
 	@Override

@@ -15,7 +15,8 @@ public class Main {
 		BoardMessage boardMsg2 = new BoardMessage("IT Manager","Work schedule updated");
 		SMSMessage smsMessage1 = new SMSMessage("0521112222","Your appointment is confirmed for tomorrow at 10AM.",false,"0509876543");
 		SMSMessage smsMessage2 = new SMSMessage("0540003333","URGENT: Server reboot in 5 minutes.",true,"0529997777");
-        
+		emailMessage1.addAttachment(attachment1);
+		emailMessage1.addAttachment(attachment2);
 		messageLog.add(emailMessage1);
 		messageLog.add(emailMessage2);
 		messageLog.add(boardMsg1);
@@ -30,12 +31,12 @@ public class Main {
         while (choice != 0) {
             
             System.out.println("\nבחר פעולה:");
-            System.out.println("1. הצגת כל ההודעות (toString) [7.b.iii]");
-            System.out.println("2. הדפסת הודעות דיגיטליות בלבד [7.b.v]");
-            System.out.println("3. הצגת כמות מילים בכל הודעה [7.b.iv]");
-            System.out.println("4. הוספת הודעה חדשה (קלט משתמש) [7.b.i]");
-            System.out.println("5. חיפוש מילה בתוכן ההודעות [7.b.vi]");
-            System.out.println("6. מחיקת הודעה (דוגמה למחיקה) [7.b.ii]");
+            System.out.println("1. הצגת כל ההודעות ");
+            System.out.println("2. הדפסת הודעות דיגיטליות בלבד ");
+            System.out.println("3. הצגת כמות מילים בכל הודעה ");
+            System.out.println("4. הוספת הודעה חדשה (קלט משתמש) ");
+            System.out.println("5. חיפוש מילה בתוכן ההודעות ");
+            System.out.println("6. מחיקת הודעה (דוגמה למחיקה) ");
             System.out.println("0. יציאה");
 
             try {
@@ -43,32 +44,30 @@ public class Main {
                 scanner.nextLine();
                 
                 switch (choice) {
-                    case 1: 
-                        printAllMessages(messageLog); 
-                        break;
-                    case 2:
-                        printDigitalOnly(messageLog); 
-                        break;
-                    case 3:
-                        printWordCount(messageLog); 
-                        break;
-                    case 4:
-                        System.out.println("--- פונקציה 4 דורשת מימוש של קליטת נתונים ---");
-                        // addMessageToLog(messageLog, scanner); 
-                        break;
-                    case 5:
-                        searchMessages(messageLog, scanner);
-                        break;
-                    case 6:
-                        System.out.println("--- פונקציה 6 דורשת מימוש של מחיקה ---");
-                        // deleteMessage(messageLog, scanner);
-                        break;
-                    case 0:
-                        System.out.println("התוכנית הסתיימה.");
-                        break;
-                    default:
-                        System.out.println("בחירה לא חוקית. נסה שוב.");
-                }
+                case 1: 
+                    printAllMessages(messageLog); 
+                    break;
+                case 2:
+                    printDigitalOnly(messageLog); 
+                    break;
+                case 3:
+                    printWordCount(messageLog); 
+                    break;
+                case 4: 
+                    addMessageToLog(messageLog, scanner);
+                    break;
+                case 5:
+                    searchMessages(messageLog, scanner);
+                    break;
+                case 6: 
+                    deleteMessage(messageLog, scanner);
+                    break;
+                case 0:
+                    System.out.println("התוכנית הסתיימה.");
+                    break;
+                default:
+                    System.out.println("בחירה לא חוקית. נסה שוב.");
+            }
             } catch (java.util.InputMismatchException e) {
                 System.out.println("קלט לא חוקי. הזן מספר.");
                 scanner.nextLine();
@@ -134,7 +133,6 @@ public class Main {
     
     public static void searchMessages(ArrayList<Message> log, Scanner scanner) {
         System.out.print("הזן מילים לחיפוש (מופרדות בפסיק): ");
-        
         String input = scanner.nextLine();
         String[] wordArray = input.split(",");
         
@@ -144,16 +142,86 @@ public class Main {
         }
 
         System.out.println("--- תוצאות חיפוש עבור: " + searchWords + " ---");
-        boolean found = false;
+        int count = 0; 
         
         for (Message msg : log) {
             if (msg.find(searchWords)) {
                 System.out.println("✅ נמצאה התאמה: " + msg.generatePreview());
-                found = true;
+                count++; 
             }
         }
-        if (!found) {
+        
+        if (count > 0) {
+            System.out.println("סה\"כ נמצאו " + count + " הודעות."); 
+            } 
+        else {
             System.out.println("לא נמצאו הודעות תואמות.");
+        }
+    }
+    public static void addMessageToLog(ArrayList<Message> log, Scanner scanner) {
+        System.out.println("בחר סוג הודעה להוספה:");
+        System.out.println("1. Email");
+        System.out.println("2. Board Message");
+        System.out.println("3. SMS");
+        
+        int type = scanner.nextInt();
+        scanner.nextLine();  
+
+        System.out.print("הכנס שם שולח: ");
+        String sender = scanner.nextLine();
+        System.out.print("הכנס תוכן הודעה: ");
+        String content = scanner.nextLine();
+
+        try {
+            switch (type) {
+                case 1: // Email
+                    System.out.print("הכנס נושא: ");
+                    String subject = scanner.nextLine();
+                    log.add(new EmailMessage(sender, content, new Date(), subject));
+                    break;
+                case 2: // Board
+                    System.out.print("הכנס דחיפות (REGULAR/URGENT): ");
+                    String priorityStr = scanner.nextLine().toUpperCase();
+                    PriorityType priority = PriorityType.valueOf(priorityStr);
+                    log.add(new BoardMessage(sender, content, new Date(), priority));
+                    break;
+                case 3: // SMS
+                    System.out.print("הכנס מספר נמען: ");
+                    String phone = scanner.nextLine();
+                    System.out.print("האם זו הודעת Flash? (true/false): ");
+                    boolean isFlash = scanner.nextBoolean();
+                    log.add(new SMSMessage(sender, content, isFlash, phone));
+                    break;
+                default:
+                    System.out.println("סוג לא חוקי.");
+            }
+            System.out.println("ההודעה נוספה בהצלחה!");
+        } catch (Exception e) {
+            System.out.println("שגיאה ביצירת הודעה: " + e.getMessage());
+        }
+    }
+
+    
+    public static void deleteMessage(ArrayList<Message> log, Scanner scanner) {
+        if (log.isEmpty()) {
+            System.out.println("אין הודעות למחיקה.");
+            return;
+        }
+
+        System.out.println("בחר מספר הודעה למחיקה (0 עד " + (log.size() - 1) + "):");
+        
+        for (int i = 0; i < log.size(); i++) {
+            System.out.println(i + ". " + log.get(i).generatePreview());
+        }
+
+        int index = scanner.nextInt();
+        scanner.nextLine(); 
+
+        if (index >= 0 && index < log.size()) {
+            log.remove(index);
+            System.out.println("ההודעה נמחקה בהצלחה.");
+        } else {
+            System.out.println("אינדקס לא חוקי.");
         }
     }
 		

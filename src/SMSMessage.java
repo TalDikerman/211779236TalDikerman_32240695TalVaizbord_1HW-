@@ -1,5 +1,3 @@
-import java.util.Date;
-
 public class SMSMessage extends Message implements IDigital {
 	
 	private String recipientNumber;
@@ -7,10 +5,11 @@ public class SMSMessage extends Message implements IDigital {
 	
 	
 	public void setRecipientNumber(String recipientNumber) {
-		if(recipientNumber == null || recipientNumber.trim().isEmpty()){
-			throw new IllegalArgumentException("Recipient number cannot be null.");
-		}
-		this.recipientNumber=recipientNumber;
+	    if(recipientNumber == null || recipientNumber.trim().isEmpty()){
+	        
+	        throw new SMSException("Recipient number cannot be null or empty.");
+	    }
+	    this.recipientNumber = recipientNumber;
 	}
 	
 	public void setIsflash(boolean isFlash) {
